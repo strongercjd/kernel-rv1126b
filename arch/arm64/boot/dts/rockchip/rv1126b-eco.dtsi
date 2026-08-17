@@ -5,18 +5,16 @@
  */
 
 / {
+	/*
+	 * SDIO Wi-Fi pwrseq 已停用：本板改用 USB Wi-Fi (hi3873/ws73)。
+	 * GPIO0_B2 (= sysfs gpio10) 需留给部署脚本做 USB Wi-Fi 芯片上电（高电平有效）。
+	 */
 	sdio_pwrseq: sdio-pwrseq {
 		compatible = "mmc-pwrseq-simple";
 		pinctrl-names = "default";
 		pinctrl-0 = <&wifi_enable_h>;
-
-		/*
-		 * On the module itself this is one of these (depending
-		 * on the actual card populated):
-		 * - SDIO_RESET_L_WL_REG_ON
-		 * - PDN (power down when low)
-		 */
 		reset-gpios = <&gpio0 RK_PB2 GPIO_ACTIVE_LOW>;
+		status = "disabled";
 	};
 
 	vcc5v0_sys: vcc5v0-sys {
@@ -124,6 +122,7 @@
 		status = "okay";
 	};
 
+	/* SDIO rk96x platdata 停用，改用 USB hi3873 */
 	wireless-wlan {
 		compatible = "wlan-platdata";
 		rockchip,grf = <&grf>;
@@ -131,7 +130,7 @@
 		pinctrl-0 = <&wifi_wake_host>;
 		wifi_chip_type = "rk96x";
 		WIFI,host_wake_irq = <&gpio0 RK_PB1 GPIO_ACTIVE_HIGH>;
-		status = "okay";
+		status = "disabled";
 	};
 };
 
@@ -509,6 +508,7 @@
 	status = "okay";
 };
 
+/* SDIO Wi-Fi 接口停用，USB Wi-Fi 走 EHCI/OHCI host */
 &sdmmc1 {
 	bus-width = <4>;
 	cap-sd-highspeed;
@@ -521,7 +521,7 @@
 	non-removable;
 	mmc-pwrseq = <&sdio_pwrseq>;
 	//sd-uhs-sdr104;
-	status = "okay";
+	status = "disabled";
 };
 
 &uart2 {
