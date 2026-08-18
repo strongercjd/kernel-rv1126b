@@ -122,7 +122,7 @@
 		status = "okay";
 	};
 
-	/* SDIO rk96x platdata 停用，改用 USB hi3873 */
+	/* SDIO rk96x platdata 停用，改用 USB hi3873。GPIO0_B1 已给 DSM 功放，勿再打开本节点。 */
 	wireless-wlan {
 		compatible = "wlan-platdata";
 		rockchip,grf = <&grf>;
@@ -134,17 +134,26 @@
 	};
 };
 
+/*
+ * 喇叭走片内 DSM：
+ * - 功放使能 GPIO0_B1（EVB 是 GPIO0_A4）
+ * - 只出右差分 RN/RP（GPIO7_B0/B1）
+ * - 不用片内 audio_codec，声卡只挂 DSM
+ */
 &acdcdig_dsm {
 	status = "okay";
-	pa-ctl-gpios = <&gpio0 RK_PA4 GPIO_ACTIVE_HIGH>;
+	pa-ctl-gpios = <&gpio0 RK_PB1 GPIO_ACTIVE_HIGH>;
+	pinctrl-0 = <&dsm_aud_rn_pins
+		     &dsm_aud_rp_pins>;
 };
 
 &acodec_sound {
 	status = "okay";
+	rockchip,codec = <&acdcdig_dsm>;
 };
 
 &audio_codec {
-	status = "okay";
+	status = "disabled";
 };
 
 &backlight {
